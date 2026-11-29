@@ -1,6 +1,6 @@
 import type { Channel, MediaType } from "./m3u";
 
-type XtreamSession = { base: string; username: string; password: string };
+export type XtreamSession = { base: string; username: string; password: string };
 type XtreamCategory = { category_id?: string | number; category_name?: string };
 type XtreamItem = {
   name?: string; stream_id?: number | string; series_id?: number | string;
