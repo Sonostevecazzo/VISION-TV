@@ -47,9 +47,9 @@ if (!activity.includes("NativePlayerPlugin")) {
 
 let gradle = fs.readFileSync(appGradle, "utf8");
 const deps = [
-  'implementation "androidx.media3:media3-exoplayer:1.10.1"',
-  'implementation "androidx.media3:media3-exoplayer-hls:1.10.1"',
-  'implementation "androidx.media3:media3-ui:1.10.1"'
+  'implementation "androidx.media3:media3-exoplayer:1.9.4"',
+  'implementation "androidx.media3:media3-exoplayer-hls:1.9.4"',
+  'implementation "androidx.media3:media3-ui:1.9.4"'
 ];
 if (!gradle.includes("androidx.media3:media3-exoplayer:")) {
   const match = gradle.match(/dependencies\s*\{[\s\S]*?\n\}/);
