@@ -8,7 +8,8 @@ on:
 permissions:
   contents: read
 jobs:
-  build:
+  web:
+    name: Web and PWA build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,7 +21,33 @@ jobs:
       - run: npm run build
       - uses: actions/upload-artifact@v4
         with:
-          name: vision-tv-dist
+          name: vision-tv-web
           path: dist/
           if-no-files-found: error
           retention-days: 7
+  android:
+    name: Android APK (no Android Studio required)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+      - run: npm install
+      - run: npm run build
+      - run: npx cap add android
+      - run: npx cap sync android
+      - name: Build debug APK
+        run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vision-tv-android-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
