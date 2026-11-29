@@ -17,7 +17,7 @@ export function parseXMLTV(xml:string,now=Date.now()):Map<string,Programme[]>{
  return result;
 }
 function parseXmltvDate(value:string):number{
- const m=value.match(/^(\\d{4})(\\d{2})(\\d{2})(\\d{2})(\\d{2})(\\d{2})?\\s*([+-]\\d{4})?/);
+ const m=value.match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})?\s*([+-]\d{4})?/);
  if(!m)return 0;
  const base=Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0));
  if(!m[7])return base;
