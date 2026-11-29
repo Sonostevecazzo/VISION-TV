@@ -34,8 +34,8 @@ npm run build
 GitHub Actions esegue il build su push e pull request. Il progetto deve superare il build CI e test su dispositivi reali prima di essere considerato pronto.
 
 ## Non ancora implementato
-- Login Xtream Codes/API (M3U Plus parser è supportato, ma non l'intero flusso API Xtream).
-- EPG/XMLTV.
+- Login API Xtream Codes (M3U Plus da file/URL è supportato, ma non l'intero flusso API Xtream).
+- EPG/XMLTV facoltativa via URL HTTPS e associazione `tvg-id` (richiede CORS del provider).
 - Importazione/aggiornamento incrementale della playlist.
 - Virtualizzazione reale della lista (la UI limita a 100 elementi per volta, ma il parser mantiene il catalogo in memoria).
 - Ricerca indicizzata per cataloghi estremamente grandi.
@@ -58,3 +58,17 @@ GitHub Actions esegue il build su push e pull request. Il progetto deve superare
 ## Privacy e sicurezza
 
 L'app non invia playlist a un backend proprio, non usa proxy e non integra analytics. Gli URL degli stream sono memorizzati localmente in IndexedDB e possono contenere token o credenziali incorporati dal provider: IndexedDB non è cifrato. Usa il dispositivo personale, proteggi il blocco schermo e non condividere il profilo browser. Gli URL EPG e playlist vengono richiesti direttamente dal browser e non sono memorizzati dall'app come impostazioni.
+
+
+## Installazione senza Android Studio
+
+Il repository include Capacitor e GitHub Actions prepara automaticamente un APK Android di debug, usando i runner cloud di GitHub (non il computer dell'utente).
+
+1. Apri la scheda **Actions** del repository: https://github.com/Sonostevecazzo/VISION-TV/actions
+2. Seleziona l'esecuzione più recente di **Build VISION TV** e attendi che il job Android termini con la spunta verde.
+3. Nella sezione **Artifacts** scarica `vision-tv-android-debug` e decomprimi lo ZIP se il browser lo scarica come archivio.
+4. Trasferisci `app-debug.apk` sul telefono Android, aprilo e autorizza temporaneamente l'installazione da quella sorgente quando Android lo richiede.
+
+È un APK di debug per prove personali, non una release firmata per Play Store. Non installare APK se il job non è terminato con successo. Per Fire TV si può provare lo stesso APK solo dopo aver verificato la compatibilità del dispositivo; l'interfaccia dedicata al telecomando non è ancora completata.
+
+In alternativa, la versione web può essere ospitata su un servizio statico HTTPS e installata come PWA dal browser. L'APK evita invece di dover usare Android Studio sul dispositivo di sviluppo.
