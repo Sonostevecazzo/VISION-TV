@@ -85,3 +85,18 @@ main{padding:18px clamp(14px,4vw,22px) 26px}
   .channel-name b{font-size:13px}
   .bottom button{font-size:9px}
 }
+
+/* Catalog taxonomy controls */
+.catalog-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 18px}
+.catalog-filters label{display:flex;flex-direction:column;gap:6px;min-width:0;color:#a9a4b5;font-size:10px;font-weight:750;letter-spacing:.8px;text-transform:uppercase}
+.catalog-filters label:first-child,.catalog-filters label:nth-child(2){grid-column:span 1}
+.catalog-filters select{width:100%;min-width:0;height:43px;padding:0 30px 0 11px;border:1px solid #302e3b;border-radius:12px;background:#171620;color:#eeeaf7;font-size:12px;font-weight:550;text-transform:none;letter-spacing:0;outline:none}
+.catalog-filters select:focus{border-color:#8c6cf0;box-shadow:0 0 0 3px #9874ff20}
+.catalog-group{margin:0 0 18px}
+.catalog-group-title{display:flex;align-items:center;justify-content:space-between;margin:15px 3px 9px;padding:0 1px 8px;border-bottom:1px solid #302c3a;color:#d9d1ee}
+.catalog-group-title b{font-size:12px;letter-spacing:.8px;text-transform:uppercase}
+.catalog-group-title span{min-width:25px;padding:3px 7px;text-align:center;border-radius:20px;background:#262137;color:#bca9ff;font-size:10px;font-weight:700}
+.channel-name small.provider-category{margin-top:3px;color:#777487;font-size:10px}
+.channel-name small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(min-width:560px){.catalog-filters{grid-template-columns:repeat(4,minmax(0,1fr))}.catalog-filters label:first-child,.catalog-filters label:nth-child(2){grid-column:span 1}}
+@media(max-width:360px){.catalog-filters{gap:7px}.catalog-filters select{font-size:11px;padding-left:8px}.catalog-filters label{font-size:9px}}
