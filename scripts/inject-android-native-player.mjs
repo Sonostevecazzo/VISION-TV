@@ -89,6 +89,7 @@ if (cleartextMatch) {
 
 if (updatedApplicationTag !== applicationTag[0]) {
   manifest = manifest.replace(applicationTag[0], updatedApplicationTag);
+}
 
 // Declare optional TV support so the same APK remains installable on phones and TVs.
 function ensureOptionalFeature(name) {
