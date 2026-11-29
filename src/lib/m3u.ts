@@ -1,5 +1,5 @@
 export type MediaType="tv"|"film"|"serie";
-export type Channel={id:string;name:string;group:string;logo:string;url:string;tvgId:string;mediaType:MediaType;language:string};
+export type Channel={id:string;name:string;group:string;logo:string;url:string;tvgId:string;mediaType:MediaType;language:string;xtreamSeriesId?:string};
 function splitExtinf(s:string):[string,string]{let q="";for(let i=0;i<s.length;i++){const c=s[i];if(q){if(c===q)q="";}else if(c==='"'||c==="'")q=c;else if(c===",")return[s.slice(0,i),s.slice(i+1)];}return[s,""];}
 function attrs(s:string):Record<string,string>{const out:Record<string,string>={};const re=/([\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s,]+))/g;let m:RegExpExecArray|null;while((m=re.exec(s)))out[m[1].toLowerCase()]=(m[2]??m[3]??m[4]??"").trim();return out;}
 const norm=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
