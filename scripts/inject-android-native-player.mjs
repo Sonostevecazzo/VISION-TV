@@ -61,4 +61,16 @@ if (!gradle.includes("androidx.media3:media3-exoplayer:")) {
   }
   fs.writeFileSync(appGradle, gradle);
 }
+// Permit cleartext only in the Android app networking stack so legacy IPTV providers
+// can be played. The native player still validates the URL scheme and accepts only HTTP(S).
+const manifestPath = path.join(androidRoot, "app", "src", "main", "AndroidManifest.xml");
+if (!fs.existsSync(manifestPath)) throw new Error("AndroidManifest.xml non trovato.");
+let manifest = fs.readFileSync(manifestPath, "utf8");
+const applicationTag = manifest.match(/<application\\b[^>]*>/);
+if (!applicationTag) throw new Error("Tag application non trovato nel manifest.");
+if (!/\\bandroid:usesCleartextTraffic\\s*=/.test(applicationTag[0])) {
+  manifest = manifest.replace(applicationTag[0], applicationTag[0].replace(/>$/, ' android:usesCleartextTraffic="true">'));
+  fs.writeFileSync(manifestPath, manifest);
+}
+
 console.log("Native Media3 player injected. Package: " + packageName);
