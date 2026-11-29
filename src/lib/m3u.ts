@@ -22,24 +22,25 @@ function canonicalHeaderName(name:string):string|null{
  if(lower==="cookie"||lower==="http-cookie")return "Cookie";
  return clean.split("-").map(part=>part?part[0].toUpperCase()+part.slice(1).toLowerCase():part).join("-");
 }
-function addHeader(target:Record<string,string>,name:string,value:unknown){
- if(typeof value!=="string")return;
+function addHeader(target:Record<string,string>,name:string,value:unknown):boolean{
+ if(typeof value!=="string")return false;
  const key=canonicalHeaderName(name),clean=value.trim();
- if(!key||!clean||clean.length>4096||/[\r\n]/.test(clean))return;
+ if(!key||!clean||clean.length>4096||/[\r\n]/.test(clean))return false;
  target[key]=clean;
+ return true;
 }
-function addEncodedHeaders(target:Record<string,string>,encoded:string){
- const values=new URLSearchParams(encoded);
- values.forEach((value,key)=>addHeader(target,key,value));
+function addEncodedHeaders(target:Record<string,string>,encoded:string):boolean{
+ const values=new URLSearchParams(encoded);let parsed=false;
+ values.forEach((value,key)=>{if(addHeader(target,key,value))parsed=true;});
+ return parsed;
 }
 function splitStreamLine(line:string,existing:Record<string,string>){
  const separator=line.indexOf("|");
  if(separator<=0||separator===line.length-1)return{url:line,headers:existing};
  const parsed={...existing};
- addEncodedHeaders(parsed,line.slice(separator+1));
- return Object.keys(parsed).length===Object.keys(existing).length
-   ?{url:line,headers:existing}
-   :{url:line.slice(0,separator).trim(),headers:parsed};
+ return addEncodedHeaders(parsed,line.slice(separator+1))
+   ?{url:line.slice(0,separator).trim(),headers:parsed}
+   :{url:line,headers:existing};
 }
 export function parseM3U(input:string){
  const lines=input.replace(/^\uFEFF/,"").split(/\r\n|\r|\n/),channels:Channel[]=[],seen=new Set<string>();
