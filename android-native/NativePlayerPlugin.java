@@ -135,21 +135,28 @@ public final class NativePlayerPlugin extends Plugin {
 
     @PluginMethod
     public void pause(PluginCall call) {
-        if (player != null) player.pause();
-        call.resolve();
+        getActivity().runOnUiThread(() -> {
+            if (player != null) player.pause();
+            call.resolve();
+        });
     }
 
     @PluginMethod
     public void resume(PluginCall call) {
-        if (player != null) player.play();
-        call.resolve();
+        getActivity().runOnUiThread(() -> {
+            if (player != null) player.play();
+            call.resolve();
+        });
     }
 
     @PluginMethod
     public void setMuted(PluginCall call) {
-        muted = Boolean.TRUE.equals(call.getBoolean("muted", false));
-        if (player != null) player.setVolume(muted ? 0f : 1f);
-        call.resolve();
+        final boolean nextMuted = Boolean.TRUE.equals(call.getBoolean("muted", false));
+        getActivity().runOnUiThread(() -> {
+            muted = nextMuted;
+            if (player != null) player.setVolume(muted ? 0f : 1f);
+            call.resolve();
+        });
     }
 
     @PluginMethod
@@ -213,7 +220,9 @@ public final class NativePlayerPlugin extends Plugin {
         fullscreen = enabled;
         if (backCallback != null) backCallback.setEnabled(enabled);
         playerView.setUseController(enabled);
+        playerView.setControllerAutoShow(enabled);
         applyBounds();
+        if (enabled) playerView.showController();
         JSObject data = new JSObject();
         data.put("fullscreen", enabled);
         notifyListeners("fullscreenChanged", data);
