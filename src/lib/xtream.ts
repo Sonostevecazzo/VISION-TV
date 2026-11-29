@@ -32,13 +32,13 @@ export async function loadXtream(baseInput: string, username: string, password: 
   const authUrl = base + "/player_api.php?" + new URLSearchParams({ username, password });
   const auth = await request<XtreamAuth>(authUrl);
   if (auth.user_info?.auth !== 1) throw new Error("Credenziali rifiutate dal server Xtream.");
-  const actions = ["get_live_streams", "get_vod_streams", "get_series"];
+  const actions = ["get_live_streams", "get_vod_streams"];
   const results = await Promise.all(actions.map(action =>
     request<XtreamItem[]>(authUrl + "&action=" + action)
   ));
   const channels: Channel[] = [];
   const counts = { tv: 0, film: 0, serie: 0 };
-  const groups: MediaType[] = ["tv", "film", "serie"];
+  const groups: MediaType[] = ["tv", "film"];
   results.forEach((items, index) => {
     const type = groups[index];
     for (const item of Array.isArray(items) ? items : []) {
