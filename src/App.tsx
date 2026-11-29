@@ -49,7 +49,7 @@ export default function App(){
  const toggleFav=(c:Channel)=>setSaved(s=>({...s,favorites:s.favorites.includes(c.id)?s.favorites.filter(x=>x!==c.id):[...s.favorites,c.id]}));
  const disconnectXtream=async()=>{if(androidNative)await NativePlayer.clearXtreamCredentials().catch(()=>{});setXtreamSession(null);setXtreamServer("");setXtreamUser("");setXtreamPass("");setActiveSeries(null);setEpisodes([]);setMessage("Credenziali Xtream eliminate dal dispositivo.");};
  const clear=async()=>{stop();if(androidNative)await NativePlayer.clearXtreamCredentials().catch(()=>{});setChannels([]);setSelected(null);setXtreamSession(null);setActiveSeries(null);setEpisodes([]);setSaved(EMPTY);setUrl("");try{await clearChannels();localStorage.removeItem(KEY);setMessage("Tutti i dati locali eliminati.");}catch{setMessage("Non è stato possibile cancellare l'archivio locale.");}};
- const title=tab==="preferiti"?"PREFERITI":tab==="recenti"?"VISTI DI RECENTE":tab==="film"?"FILM ITALIANI":tab==="serie"?"SERIE TV ITALIANE":"CANALI TV ITALIANI";
+ const title=tab==="preferiti"?"PREFERITI":tab==="recenti"?"VISTI DI RECENTE":tab==="film"?"FILM":tab==="serie"?"SERIE TV":"TV IN DIRETTA";
  const displayTitle=activeSeries?"EPISODI · "+activeSeries.name:title;
  return <div className="app">
  <header className="top"><div className="brand"><div className="logo">V</div><div><b>VISION TV</b><small>PRIVACY EDITION</small></div></div><span className="count">{channels.length?channels.length.toLocaleString("it-IT")+" contenuti":""}</span></header>
