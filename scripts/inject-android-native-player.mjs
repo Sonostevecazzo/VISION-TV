@@ -92,4 +92,53 @@ if (updatedApplicationTag !== applicationTag[0]) {
   fs.writeFileSync(manifestPath, manifest);
 }
 
+// Declare optional TV support so the same APK remains installable on phones and TVs.
+function ensureOptionalFeature(name) {
+  const tags = [...manifest.matchAll(/<uses-feature\b[^>]*>/gs)];
+  const existing = tags.find(tag => {
+    const attribute = tag[0].match(/android:name\s*=\s*["']([^"']+)["']/);
+    return attribute?.[1] === name;
+  });
+
+  if (existing) {
+    const required = existing[0].match(/android:required\s*=\s*["']([^"']+)["']/);
+    let updated = existing[0];
+    if (required && required[1] !== "false") {
+      updated = updated.replace(required[0], 'android:required="false"');
+    } else if (!required) {
+      updated = updated.replace(/\/?>$/, ' android:required="false" />');
+    }
+    if (updated !== existing[0]) manifest = manifest.replace(existing[0], updated);
+    return;
+  }
+
+  const rootTag = manifest.match(/<manifest\b[^>]*>/s);
+  if (!rootTag) throw new Error("Tag manifest non trovato durante la configurazione TV.");
+  manifest = manifest.replace(
+    rootTag[0],
+    rootTag[0] + '\n    <uses-feature android:name="' + name + '" android:required="false" />'
+  );
+}
+
+ensureOptionalFeature("android.software.leanback");
+ensureOptionalFeature("android.hardware.touchscreen");
+
+// TV launchers only show the app when the activity declares LEANBACK_LAUNCHER.
+if (!manifest.includes("android.intent.category.LEANBACK_LAUNCHER")) {
+  const intentFilters = [...manifest.matchAll(/<intent-filter\b[^>]*>[\s\S]*?<\/intent-filter>/g)];
+  const mainLauncher = intentFilters.find(match =>
+    match[0].includes("android.intent.action.MAIN") &&
+    match[0].includes("android.intent.category.LAUNCHER")
+  );
+  if (!mainLauncher) throw new Error("Intent filter MAIN/LAUNCHER non trovato per Android TV.");
+
+  const updatedFilter = mainLauncher[0].replace(
+    /<\/intent-filter>\s*$/,
+    '    <category android:name="android.intent.category.LEANBACK_LAUNCHER" />\n</intent-filter>'
+  );
+  manifest = manifest.replace(mainLauncher[0], updatedFilter);
+}
+
+fs.writeFileSync(manifestPath, manifest);
+
 console.log("Native Media3 player injected. Package: " + packageName);
