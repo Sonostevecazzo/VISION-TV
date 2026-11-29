@@ -5,12 +5,19 @@ function splitExtinf(s:string):[string,string]{let q="";for(let i=0;i<s.length;i
 function attrs(s:string):Record<string,string>{const out:Record<string,string>={};const re=/([\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s,]+))/g;let m:RegExpExecArray|null;while((m=re.exec(s)))out[m[1].toLowerCase()]=(m[2]??m[3]??m[4]??"").trim();return out;}
 const norm=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 function classify(group:string,name:string,metaAttrs:Record<string,string>){
- const g=norm(group),n=norm(name),meta=norm([metaAttrs["tvg-language"],metaAttrs["language"],metaAttrs["audio-language"],metaAttrs["tvg-country"],metaAttrs["country"]].join(" "));
+ const g=norm(group),n=norm(name);
+ const language=norm([metaAttrs["tvg-language"],metaAttrs["language"],metaAttrs["audio-language"]].join(" "));
+ const country=norm([metaAttrs["tvg-country"],metaAttrs["country"]].join(" "));
+ const all=norm(group+" "+name+" "+language+" "+country);
  const isFilm=/\b(film|movies|movie|cinema|vod film)\b/.test(g)||/\b(film|movies|movie)\b/.test(n);
  const isSeries=/\b(serie|series|tv show|shows|stagioni)\b/.test(g)||/\b(stagione|season|episodio|episode|s\d{1,2}e\d{1,2})\b/.test(n);
  const mediaType:MediaType=isFilm?"film":isSeries?"serie":"tv";
- const italian=/\b(ita|italia|italiano|italian|italy|it-it|italian audio|audio ita|ita audio|lingua italiana)\b/.test(norm(group+" "+name+" "+meta))||/\bit\b/.test(meta);
- return{mediaType,italian};
+ const italian=/\b(ita|italia|italiano|italian|italy|it-it|italian audio|audio ita|ita audio|lingua italiana)\b/.test(all)||/\bit\b/.test(language);
+ const foreignLanguage=/\b(eng|english|inglese|en-us|en-gb|fra|fre|french|francese|deu|ger|german|tedesco|esp|spa|spanish|spagnolo|por|portuguese|portoghese|ara|arabic|arabo|rus|russian|russo|tur|turkish|turco|pol|polish|polacco|dut|dutch|olandese|jpn|japanese|giapponese|kor|korean|cinese|chi|chinese)\b/.test(language);
+ const foreignCountry=/\b(usa|united states|stati uniti|uk|united kingdom|great britain|regno unito|france|francia|germany|germania|deutschland|spain|spagna|japan|giappone|china|cina|india|canada|australia|brazil|brasile|mexico|messico|turkey|turchia|russia|ireland|irlanda|sweden|svezia|norway|norvegia|denmark|danimarca|netherlands|olanda|paesi bassi)\b/.test(country+" "+g);
+ const foreignCode=/\b(US|USA|UK|GB|FR|DE|ES|JP|CN|IN|CA|AU|BR|MX|TR|RU|IE|SE|NO|DK|NL)\b/.test([metaAttrs["tvg-country"],metaAttrs["country"]].join(" ").toUpperCase());
+ const foreign=!italian&&(foreignLanguage||foreignCountry||foreignCode);
+ return{mediaType,italian,foreign};
 }
 function canonicalHeaderName(name:string):string|null{
  const clean=name.trim();
@@ -57,9 +64,9 @@ export function parseM3U(input:string){
   if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(streamUrl)){skipped++;pending=null;continue;}
   if(seen.has(streamUrl)){duplicates++;pending=null;group="";continue;}seen.add(streamUrl);
   const name=pending?.name||streamUrl.split("/").pop()||"Canale",g=pending?.group||group||"Senza categoria",c=classify(g,name,pending?.attrs||{});
-  if(!c.italian){excludedLanguage++;pending=null;group="";continue;}
+  if(c.mediaType==="tv" && c.foreign){excludedLanguage++;pending=null;group="";continue;}
   const headers=parsedLine.headers;
-  channels.push({id:String(channels.length)+"-"+streamUrl,name,group:g,logo:/^https?:\/\//i.test(pending?.logo||"")?pending!.logo:"",url:streamUrl,tvgId:pending?.tvgId||"",mediaType:c.mediaType,language:"Italiano",genres:normalizeGenres(pending?.attrs["tvg-genre"]||pending?.attrs["genre"]).length?normalizeGenres(pending?.attrs["tvg-genre"]||pending?.attrs["genre"]):inferGenres(g),country:normalizeCountry(pending?.attrs["tvg-country"]||pending?.attrs["country"],g),...(Object.keys(headers).length?{headers}:{})});pending=null;group="";
+  channels.push({id:String(channels.length)+"-"+streamUrl,name,group:g,logo:/^https?:\/\//i.test(pending?.logo||"")?pending!.logo:"",url:streamUrl,tvgId:pending?.tvgId||"",mediaType:c.mediaType,language:c.italian?"Italiano":c.foreign?"Straniero":"Non specificato",genres:normalizeGenres(pending?.attrs["tvg-genre"]||pending?.attrs["genre"]).length?normalizeGenres(pending?.attrs["tvg-genre"]||pending?.attrs["genre"]):inferGenres(g),country:normalizeCountry(pending?.attrs["tvg-country"]||pending?.attrs["country"],g),...(Object.keys(headers).length?{headers}:{})});pending=null;group="";
  }
  return{channels,duplicates,skipped,excludedLanguage};
 }

@@ -17,6 +17,7 @@ export type NativePlayerPlugin = {
   resume(): Promise<void>;
   setMuted(options: { muted: boolean }): Promise<void>;
   setFullscreen(options: { enabled: boolean }): Promise<{ fullscreen: boolean }>;
+  enterPictureInPicture(): Promise<void>;
   stop(): Promise<void>;
   saveXtreamCredentials(options: {server:string;username:string;password:string}): Promise<void>;
   getXtreamCredentials(): Promise<{saved:boolean;server:string;username:string;password:string}>;

@@ -1,6 +1,9 @@
 package it.visiontv.privacy.nativeplayer;
 
 import android.net.Uri;
+import android.os.Build;
+import android.app.PictureInPictureParams;
+import android.util.Rational;
 import android.view.Gravity;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
@@ -254,6 +257,30 @@ public final class NativePlayerPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void enterPictureInPicture(PluginCall call) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            call.reject("Picture-in-Picture richiede Android 8.0 o successivo.");
+            return;
+        }
+        if (player == null || playerView == null) {
+            call.reject("Avvia prima un canale per usare il mini-player.");
+            return;
+        }
+        getActivity().runOnUiThread(() -> {
+            try {
+                PictureInPictureParams params = new PictureInPictureParams.Builder()
+                    .setAspectRatio(new Rational(16, 9))
+                    .build();
+                boolean entered = getActivity().enterPictureInPictureMode(params);
+                if (entered) call.resolve();
+                else call.reject("Android non ha consentito l'attivazione del mini-player.");
+            } catch (Exception error) {
+                call.reject("Impossibile attivare il mini-player.");
+            }
+        });
+    }
+
+    @PluginMethod
     public void stop(PluginCall call) {
         getActivity().runOnUiThread(() -> {
             fullscreen = false;
@@ -379,7 +406,7 @@ public final class NativePlayerPlugin extends Plugin {
 
     @Override
     protected void handleOnPause() {
-        if (player != null) player.pause();
+        if (player != null && (Build.VERSION.SDK_INT < Build.VERSION_CODES.N || !getActivity().isInPictureInPictureMode())) player.pause();
         super.handleOnPause();
     }
 
