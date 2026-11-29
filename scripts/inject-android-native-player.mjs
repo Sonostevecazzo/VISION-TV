@@ -89,7 +89,30 @@ if (cleartextMatch) {
 
 if (updatedApplicationTag !== applicationTag[0]) {
   manifest = manifest.replace(applicationTag[0], updatedApplicationTag);
-  fs.writeFileSync(manifestPath, manifest);
+  // Enable Android system Picture-in-Picture for the native video player.
+const mainActivityTag = [...manifest.matchAll(/<activity\\b[^>]*>/gs)].find(match =>
+  /android:name\\s*=\\s*["'][^"']*MainActivity["']/.test(match[0])
+);
+if (!mainActivityTag) throw new Error("Activity MainActivity non trovata per Picture-in-Picture.");
+let updatedActivityTag = mainActivityTag[0];
+if (!/android:supportsPictureInPicture\\s*=/.test(updatedActivityTag)) {
+  updatedActivityTag = updatedActivityTag.replace(/\\s*\\/?>(?![\\s\\S]*)$/, ' android:supportsPictureInPicture="true">');
+}
+if (!/android:resizeableActivity\\s*=/.test(updatedActivityTag)) {
+  updatedActivityTag = updatedActivityTag.replace(/>$/, ' android:resizeableActivity="true">');
+}
+const configMatch = updatedActivityTag.match(/android:configChanges\\s*=\\s*["']([^"']*)["']/);
+const pipConfig = ["screenSize", "smallestScreenSize", "screenLayout", "orientation"];
+if (configMatch) {
+  const values = new Set(configMatch[1].split("|"));
+  pipConfig.forEach(value => values.add(value));
+  updatedActivityTag = updatedActivityTag.replace(configMatch[0], 'android:configChanges="' + [...values].join("|") + '"');
+} else {
+  updatedActivityTag = updatedActivityTag.replace(/>$/, ' android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation">');
+}
+manifest = manifest.replace(mainActivityTag[0], updatedActivityTag);
+
+fs.writeFileSync(manifestPath, manifest);
 }
 
 // Declare optional TV support so the same APK remains installable on phones and TVs.
