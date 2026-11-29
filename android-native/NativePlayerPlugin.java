@@ -130,8 +130,13 @@ public final class NativePlayerPlugin extends Plugin {
             return;
         }
         Uri uri = Uri.parse(url.trim());
-        if (!"https".equalsIgnoreCase(uri.getScheme())) {
-            call.reject("VISION TV Android richiede uno stream HTTPS. Gli stream HTTP non vengono abilitati automaticamente.");
+        String scheme = uri.getScheme();
+        if (!"https".equalsIgnoreCase(scheme) && !"http".equalsIgnoreCase(scheme)) {
+            call.reject("Protocollo non supportato: sono ammessi soltanto HTTP e HTTPS.");
+            return;
+        }
+        if (uri.getHost() == null) {
+            call.reject("Indirizzo dello stream non valido.");
             return;
         }
 
@@ -175,7 +180,7 @@ public final class NativePlayerPlugin extends Plugin {
                         .setUserAgent(headers.containsKey("User-Agent") ? headers.get("User-Agent") : USER_AGENT)
                         .setConnectTimeoutMs(15000)
                         .setReadTimeoutMs(30000)
-                        .setAllowCrossProtocolRedirects(false)
+                        .setAllowCrossProtocolRedirects(true)
                         .setDefaultRequestProperties(headers);
 
                 boolean isHls = isHls(uri);
