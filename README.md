@@ -1,28 +1,32 @@
 # VISION TV — Privacy Edition
 
-Applicazione web/PWA mobile-first per riprodurre playlist IPTV che l'utente è autorizzato a utilizzare.
+Applicazione IPTV web/PWA mobile-first per riprodurre playlist che l'utente è autorizzato a utilizzare.
 
-## Funzioni presenti nel prototipo
-- Importazione M3U/M3U Plus da file o URL HTTPS.
-- Accesso API Xtream Codes con server HTTPS, username e password.
-- Importazione Xtream di canali TV live e film VOD; l'importazione delle serie e la selezione degli episodi sono ancora da completare.
-- Filtro prudente dei contenuti con marcatori italiani espliciti (ITA, Italiano, Italian, Italia, Italy, Audio ITA).
-- Ricerca, categorie, preferiti e cronologia.
-- Player HLS tramite hls.js quando browser, codec, CORS e provider lo consentono.
-- Guida XMLTV facoltativa via URL HTTPS e associazione tramite tvg-id.
-- Catalogo locale in IndexedDB; preferiti e cronologia in localStorage.
+## Importazione: link M3U come modalità rapida
+Il metodo principale è incollare il link M3U/M3U Plus nel campo **Indirizzo playlist HTTPS**. In alternativa si può selezionare un file M3U. Se il link contiene già username e password del provider, non è necessario inserirli separatamente.
+
+## Xtream Codes (alternativa)
+È disponibile anche il login con server HTTPS, username e password. L'app interroga direttamente l'API Xtream e carica categorie TV, film VOD e serie; per le serie recupera gli episodi quando si apre il titolo.
+
+Le credenziali Xtream e gli URL di riproduzione generati restano nello stato in memoria della sessione e non vengono scritti in IndexedDB. Ricaricando o chiudendo la pagina si dovrà rifare l'accesso. Le richieste vengono inviate direttamente al server del provider: quest'ultimo deve consentire le richieste CORS dal browser.
+
+## Funzioni
+- M3U/M3U Plus: EXTINF, group-title, tvg-logo, tvg-id e attributi.
+- Filtro conservativo per indicazioni esplicite di lingua italiana.
+- Catalogo diviso in TV, film e serie; ricerca, categorie, preferiti e cronologia.
+- Riproduzione HLS con hls.js, nei limiti di codec, CORS, HTTPS e browser.
+- Guida XMLTV facoltativa, collegata tramite tvg-id.
 - PWA con service worker limitato all'app shell.
+- Nessun account VISION, analytics, pubblicità, backend o proxy.
 
-## Limiti tecnici da conoscere
-- Xtream viene interrogato direttamente dal browser: il server deve consentire CORS. Nessun proxy o backend VISION TV.
-- Il filtro italiano dipende dai metadati del provider: non certifica la lingua audio e può escludere contenuti italiani senza marcatori.
-- Le credenziali Xtream non sono salvate come campi di configurazione, ma gli URL di riproduzione generati includono username/password e vengono salvati insieme al catalogo in IndexedDB. IndexedDB non è cifrato: usare solo su dispositivo protetto e cancellare i dati locali quando necessario.
-- Il supporto di stream, codec, HLS, MPEG-TS e HTTPS dipende dal provider e dal browser/WebView.
-- Gli URL HTTP possono essere bloccati come mixed content su pagine HTTPS.
-- L'EPG dipende dalla disponibilità di XMLTV, dai CORS e dalla corrispondenza dei tvg-id.
-- La lista mostra progressivamente 100 elementi ma non usa ancora virtualizzazione reale; playlist enormi richiedono ulteriore ottimizzazione.
-- Interfaccia telecomando/D-pad e test su Fire TV non ancora completati.
-- NordVPN resta separata e gestita dal sistema operativo.
+## Limiti e privacy
+- Il filtro italiano usa i metadati forniti dal provider: non verifica la traccia audio effettiva e può escludere contenuti italiani se mancano marcatori linguistici.
+- Con importazione M3U gli URL degli stream sono memorizzati in IndexedDB per mantenere il catalogo dopo la chiusura. Alcuni URL possono contenere token o credenziali: IndexedDB non è cifrato. Non condividere il profilo browser e proteggere il dispositivo.
+- Con Xtream le credenziali e gli URL dei flussi restano solo in memoria fino alla chiusura/ricarica della pagina.
+- Nessun bypass DRM, paywall, restrizioni geografiche o controlli di accesso.
+- NordVPN è gestita separatamente dal sistema operativo.
+- La lista mostra i contenuti progressivamente, ma non usa ancora una virtualizzazione completa per playlist enormi.
+- La compatibilità con ogni provider, stream e Fire TV non è garantita senza test reali.
 
 ## Sviluppo
 ```bash
@@ -31,12 +35,11 @@ npm run dev
 npm run build
 ```
 
-GitHub Actions prepara build web e APK Android di debug. Il progetto non è pronto per uso generale finché la CI e i test su dispositivi e stream reali non sono stati verificati.
-
 ## Installazione Android senza Android Studio
+GitHub Actions compila l'APK nel cloud:
 1. Apri https://github.com/Sonostevecazzo/VISION-TV/actions
-2. Attendi il completamento con successo del workflow **Build VISION TV**.
-3. Scarica l'artifact `vision-tv-android-debug` e decomprimi lo ZIP.
-4. Trasferisci `app-debug.apk` sul telefono Android e installalo autorizzando temporaneamente la sorgente richiesta da Android.
+2. Attendi che il job **Android APK (no Android Studio required)** termini con successo.
+3. Scarica l'artifact `vision-tv-android-debug`, estrai lo ZIP e trasferisci `app-debug.apk` sul telefono.
+4. Apri il file e autorizza temporaneamente l'installazione da quella sorgente.
 
-L'APK è di debug, non una release firmata per Play Store. Non installarlo se il job Android non è terminato con successo.
+È un APK di debug per prove personali, non una release Play Store. Non installarlo se il job Android non termina correttamente. Il supporto Fire TV/telecomando richiede ancora test e rifiniture.
