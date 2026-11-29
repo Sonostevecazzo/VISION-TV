@@ -19,19 +19,20 @@ const genreAliases: Array<[RegExp,string]> = [
 ];
 
 const countryAliases: Array<[RegExp,string]> = [
-  [/\b(italy|italia|italian|ita|it)\b/,"Italia"],
-  [/\b(usa|us|united states|united states of america|stati uniti|america)\b/,"Stati Uniti"],
-  [/\b(uk|gb|great britain|united kingdom|regno unito|inghilterra)\b/,"Regno Unito"],
-  [/\b(france|francia|fra|fr)\b/,"Francia"],[/\b(spain|spagna|esp|es)\b/,"Spagna"],
-  [/\b(germany|germania|deutschland|de)\b/,"Germania"],[/\b(japan|giappone|jp)\b/,"Giappone"],
-  [/\b(south korea|korea|corea del sud|kr)\b/,"Corea del Sud"],[/\b(china|cina|cn)\b/,"Cina"],
-  [/\b(india|in)\b/,"India"],[/\b(canada|ca)\b/,"Canada"],[/\b(australia|au)\b/,"Australia"],
-  [/\b(brazil|brasile|br)\b/,"Brasile"],[/\b(mexico|messico|mx)\b/,"Messico"],
-  [/\b(turkey|turchia|tr)\b/,"Turchia"],[/\b(russia|ru)\b/,"Russia"],
-  [/\b(ireland|irlanda|ie)\b/,"Irlanda"],[/\b(sweden|svezia|se)\b/,"Svezia"],
-  [/\b(norway|norvegia|no)\b/,"Norvegia"],[/\b(denmark|danimarca|dk)\b/,"Danimarca"],
-  [/\b(netherlands|olanda|paesi bassi|nl)\b/,"Paesi Bassi"]
+  [/\b(italy|italia)\b/,"Italia"],
+  [/\b(usa|united states|united states of america|stati uniti)\b/,"Stati Uniti"],
+  [/\b(uk|great britain|united kingdom|regno unito|inghilterra)\b/,"Regno Unito"],
+  [/\b(france|francia)\b/,"Francia"],[/\b(spain|spagna)\b/,"Spagna"],
+  [/\b(germany|germania|deutschland)\b/,"Germania"],[/\b(japan|giappone)\b/,"Giappone"],
+  [/\b(south korea|korea|corea del sud)\b/,"Corea del Sud"],[/\b(china|cina)\b/,"Cina"],
+  [/\bindia\b/,"India"],[/\bcanada\b/,"Canada"],[/\baustralia\b/,"Australia"],
+  [/\b(brazil|brasile)\b/,"Brasile"],[/\b(mexico|messico)\b/,"Messico"],
+  [/\b(turkey|turchia)\b/,"Turchia"],[/\brussia\b/,"Russia"],
+  [/\b(ireland|irlanda)\b/,"Irlanda"],[/\b(sweden|svezia)\b/,"Svezia"],
+  [/\b(norway|norvegia)\b/,"Norvegia"],[/\b(denmark|danimarca)\b/,"Danimarca"],
+  [/\b(netherlands|olanda|paesi bassi)\b/,"Paesi Bassi"]
 ];
+const countryCodes:Record<string,string>={IT:"Italia",US:"Stati Uniti",USA:"Stati Uniti",GB:"Regno Unito",UK:"Regno Unito",FR:"Francia",ES:"Spagna",DE:"Germania",JP:"Giappone",KR:"Corea del Sud",CN:"Cina",IN:"India",CA:"Canada",AU:"Australia",BR:"Brasile",MX:"Messico",TR:"Turchia",RU:"Russia",IE:"Irlanda",SE:"Svezia",NO:"Norvegia",DK:"Danimarca",NL:"Paesi Bassi"};
 
 function pretty(value: string): string {
   return value.trim().replace(/[_-]+/g," ").replace(/\s+/g," ")
@@ -58,11 +59,19 @@ export function inferGenres(group?: string): string[] {
 }
 
 export function normalizeCountry(raw?: string, group?: string): string | undefined {
-  for(const candidate of [raw||"",group||""]){
-    const key=normalize(candidate);
+  if(raw?.trim()){
+    const rawParts=raw.split(/[,;|/]+/).map(part=>part.trim());
+    for(const part of rawParts){const code=part.replace(/[\\[\\](){}]/g,"").toUpperCase();if(countryCodes[code])return countryCodes[code];}
+    const key=normalize(raw);
     for(const [pattern,label] of countryAliases) if(pattern.test(key)) return label;
+    return pretty(rawParts[0]||raw);
   }
-  if(raw?.trim()) return pretty(raw.split(/[,;|]+/)[0]);
+  const key=normalize(group||"");
+  for(const [pattern,label] of countryAliases) if(pattern.test(key)) return label;
+  const upper=(group||"").toUpperCase();
+  for(const [code,label] of Object.entries(countryCodes)){
+    if(new RegExp("(^|[\\s\\[({._-])"+code+"($|[\\s\\])}._-])").test(upper)) return label;
+  }
   return undefined;
 }
 
