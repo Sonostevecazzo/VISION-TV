@@ -1,0 +1,2 @@
+import {parseM3U} from "./m3u";
+self.onmessage=(event:MessageEvent<string>)=>{try{const result=parseM3U(event.data);self.postMessage({ok:true,result});}catch(error){self.postMessage({ok:false,error:error instanceof Error?error.message:"Errore parser"});}};
