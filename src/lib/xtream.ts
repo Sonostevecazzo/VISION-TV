@@ -1,4 +1,5 @@
 import type { Channel, MediaType } from "./m3u";
+import {inferGenres,normalizeCountry,normalizeGenres} from "./catalog-meta";
 
 export type XtreamSession = { base: string; username: string; password: string };
 type XtreamCategory = { category_id?: string | number; category_name?: string };
@@ -7,7 +8,7 @@ type XtreamItem = {
   vod_id?: number | string; container_extension?: string; category_name?: string;
   category_id?: string | number; cover?: string; stream_icon?: string;
   plot?: string; audio?: string; audio_language?: string; language?: string;
-  country?: string; [key: string]: unknown;
+  country?: string; genre?: string; genres?: string | string[]; [key: string]: unknown;
 };
 type XtreamAuth = { user_info?: { auth?: number; status?: string } };
 type XtreamSeriesInfo = {
@@ -91,6 +92,10 @@ export async function loadXtream(baseInput: string, usernameInput: string, passw
         logo: value(item.stream_icon || item.cover),
         url: type === "serie" ? "" : makeStream(session, path, id, ext),
         tvgId: "", mediaType: type, language: "Italiano",
+        genres: normalizeGenres(value(item.genre) || (Array.isArray(item.genres) ? item.genres.map(value).join(",") : value(item.genres))).length
+          ? normalizeGenres(value(item.genre) || (Array.isArray(item.genres) ? item.genres.map(value).join(",") : value(item.genres)))
+          : inferGenres(cat),
+        country: normalizeCountry(value(item.country), cat),
         ...(type === "serie" ? { xtreamSeriesId: String(id) } : {})
       });
       counts[type]++;
