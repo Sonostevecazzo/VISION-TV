@@ -28,6 +28,14 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Locale;
 import java.util.Map;
+import java.nio.charset.StandardCharsets;
+import java.security.KeyStore;
+import javax.crypto.Cipher;
+import javax.crypto.KeyGenerator;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.GCMParameterSpec;
+import android.content.SharedPreferences;
+import android.util.Base64;
 
 @CapacitorPlugin(name = "NativePlayer")
 public final class NativePlayerPlugin extends Plugin {
@@ -43,6 +51,76 @@ public final class NativePlayerPlugin extends Plugin {
     private int lastTop;
     private int lastWidth;
     private int lastHeight;
+
+
+    private static final String PREFS = "vision_xtream_secure";
+    private static final String KEY_ALIAS = "vision_tv_xtream_aes_key";
+
+    @PluginMethod
+    public void saveXtreamCredentials(PluginCall call) {
+        String server = call.getString("server", "");
+        String username = call.getString("username", "");
+        String password = call.getString("password", "");
+        if (server == null || username == null || password == null ||
+            server.isEmpty() || username.isEmpty() || password.isEmpty()) {
+            call.reject("Credenziali incomplete."); return;
+        }
+        try {
+            String payload = server + "\n" + username + "\n" + password;
+            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+            cipher.init(Cipher.ENCRYPT_MODE, getOrCreateSecretKey());
+            byte[] iv = cipher.getIV();
+            byte[] encrypted = cipher.doFinal(payload.getBytes(StandardCharsets.UTF_8));
+            SharedPreferences prefs = getContext().getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE);
+            boolean ok = prefs.edit().putString("iv", Base64.encodeToString(iv, Base64.NO_WRAP))
+                .putString("data", Base64.encodeToString(encrypted, Base64.NO_WRAP)).commit();
+            if (!ok) throw new Exception("Salvataggio non riuscito");
+            call.resolve();
+        } catch (Exception e) { call.reject("Impossibile cifrare le credenziali Xtream."); }
+    }
+
+    @PluginMethod
+    public void getXtreamCredentials(PluginCall call) {
+        try {
+            SharedPreferences prefs = getContext().getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE);
+            String ivText = prefs.getString("iv", null), dataText = prefs.getString("data", null);
+            JSObject result = new JSObject();
+            if (ivText == null || dataText == null) {
+                result.put("saved", false); call.resolve(result); return;
+            }
+            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+            cipher.init(Cipher.DECRYPT_MODE, getOrCreateSecretKey(),
+                new GCMParameterSpec(128, Base64.decode(ivText, Base64.NO_WRAP)));
+            String[] values = new String(cipher.doFinal(Base64.decode(dataText, Base64.NO_WRAP)),
+                StandardCharsets.UTF_8).split("\n", 3);
+            if (values.length != 3) throw new Exception("Dati non validi");
+            result.put("saved", true); result.put("server", values[0]);
+            result.put("username", values[1]); result.put("password", values[2]);
+            call.resolve(result);
+        } catch (Exception e) { call.reject("Credenziali cifrate non leggibili: accedi nuovamente."); }
+    }
+
+    @PluginMethod
+    public void clearXtreamCredentials(PluginCall call) {
+        getContext().getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).edit().clear().commit();
+        call.resolve();
+    }
+
+    private SecretKey getOrCreateSecretKey() throws Exception {
+        KeyStore keyStore = KeyStore.getInstance("AndroidKeyStore");
+        keyStore.load(null);
+        if (keyStore.containsAlias(KEY_ALIAS)) return (SecretKey) keyStore.getKey(KEY_ALIAS, null);
+        KeyGenerator generator = KeyGenerator.getInstance("AES", "AndroidKeyStore");
+        android.security.keystore.KeyGenParameterSpec spec =
+            new android.security.keystore.KeyGenParameterSpec.Builder(KEY_ALIAS,
+                android.security.keystore.KeyProperties.PURPOSE_ENCRYPT |
+                android.security.keystore.KeyProperties.PURPOSE_DECRYPT)
+                .setBlockModes(android.security.keystore.KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(android.security.keystore.KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setRandomizedEncryptionRequired(true).build();
+        generator.init(spec);
+        return generator.generateKey();
+    }
 
     @PluginMethod
     public void play(PluginCall call) {
