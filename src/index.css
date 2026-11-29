@@ -100,3 +100,28 @@ main{padding:18px clamp(14px,4vw,22px) 26px}
 .channel-name small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(min-width:560px){.catalog-filters{grid-template-columns:repeat(4,minmax(0,1fr))}.catalog-filters label:first-child,.catalog-filters label:nth-child(2){grid-column:span 1}}
 @media(max-width:360px){.catalog-filters{gap:7px}.catalog-filters select{font-size:11px;padding-left:8px}.catalog-filters label{font-size:9px}}
+
+
+/* Android TV / Fire TV: larger ten-foot layout and unmistakable remote focus. */
+@media (min-width: 1100px) and (orientation: landscape) {
+  main { max-width: 1280px; padding: 28px 36px 40px; }
+  .top { height: 96px; padding-left: 36px; padding-right: 36px; }
+  .channels { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .channel { min-height: 94px; padding: 16px; gap: 16px; }
+  .channel-name b { font-size: 16px; }
+  .channel-name small { font-size: 12px; }
+  .bottom { height: 88px; }
+  .bottom button { min-width: 84px; gap: 7px; font-size: 13px; }
+  .bottom button svg { width: 25px; height: 25px; }
+  .controls { height: 72px; gap: 12px; }
+  .controls button { width: 54px; height: 54px; }
+  .channel:focus-visible,
+  .bottom button:focus-visible,
+  .controls button:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible {
+    outline: 4px solid #b49aff;
+    outline-offset: 4px;
+  }
+}
