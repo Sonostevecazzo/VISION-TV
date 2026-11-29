@@ -66,10 +66,29 @@ if (!gradle.includes("androidx.media3:media3-exoplayer:")) {
 const manifestPath = path.join(androidRoot, "app", "src", "main", "AndroidManifest.xml");
 if (!fs.existsSync(manifestPath)) throw new Error("AndroidManifest.xml non trovato.");
 let manifest = fs.readFileSync(manifestPath, "utf8");
-const applicationTag = manifest.match(/<application\\b[^>]*>/);
+const applicationTag = manifest.match(/<application\b[^>]*>/s);
 if (!applicationTag) throw new Error("Tag application non trovato nel manifest.");
-if (!/\\bandroid:usesCleartextTraffic\\s*=/.test(applicationTag[0])) {
-  manifest = manifest.replace(applicationTag[0], applicationTag[0].replace(/>$/, ' android:usesCleartextTraffic="true">'));
+
+const cleartextAttribute = /\bandroid:usesCleartextTraffic\s*=\s*["']([^"']+)["']/;
+const cleartextMatch = applicationTag[0].match(cleartextAttribute);
+let updatedApplicationTag = applicationTag[0];
+
+if (cleartextMatch) {
+  if (cleartextMatch[1] !== "true") {
+    updatedApplicationTag = updatedApplicationTag.replace(
+      cleartextMatch[0],
+      'android:usesCleartextTraffic="true"'
+    );
+  }
+} else {
+  updatedApplicationTag = updatedApplicationTag.replace(
+    />$/,
+    ' android:usesCleartextTraffic="true">'
+  );
+}
+
+if (updatedApplicationTag !== applicationTag[0]) {
+  manifest = manifest.replace(applicationTag[0], updatedApplicationTag);
   fs.writeFileSync(manifestPath, manifest);
 }
 
