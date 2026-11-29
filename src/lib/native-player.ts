@@ -18,6 +18,9 @@ export type NativePlayerPlugin = {
   setMuted(options: { muted: boolean }): Promise<void>;
   setFullscreen(options: { enabled: boolean }): Promise<{ fullscreen: boolean }>;
   stop(): Promise<void>;
+  saveXtreamCredentials(options: {server:string;username:string;password:string}): Promise<void>;
+  getXtreamCredentials(): Promise<{saved:boolean;server:string;username:string;password:string}>;
+  clearXtreamCredentials(): Promise<void>;
   addListener(
     eventName: "playerError",
     listenerFunc: (event: { code: string }) => void
