@@ -42,3 +42,19 @@ GitHub Actions esegue il build su push e pull request. Il progetto deve superare
 - Supporto completo MPEG-TS nei browser.
 - Interfaccia telecomando/D-pad dedicata a Fire TV.
 - Test di riproduzione con playlist e dispositivi reali.
+
+
+## Stato delle funzionalità
+
+- Importazione M3U/M3U Plus da file o URL HTTPS (dipende da CORS del provider).
+- Filtro italiano basato sui metadati espliciti: non certifica la lingua audio effettiva e può escludere voci prive di marcatori.
+- Catalogo salvato in IndexedDB; preferiti e cronologia in localStorage.
+- Parsing playlist in Web Worker; la lista visualizza progressivamente 100 elementi per volta, ma non è ancora una virtualizzazione completa per cataloghi estremi.
+- Player HLS tramite hls.js, soggetto a codec, CORS e restrizioni mixed-content del browser.
+- Guida XMLTV facoltativa: inserimento manuale dell'URL HTTPS nelle impostazioni; associazione tramite `tvg-id`. Il provider deve consentire richieste cross-origin.
+- Login API Xtream Codes non ancora implementato; una playlist M3U Plus non equivale all'integrazione completa dell'API Xtream.
+- Interfaccia Fire TV/D-pad e test su dispositivi fisici ancora da completare.
+
+## Privacy e sicurezza
+
+L'app non invia playlist a un backend proprio, non usa proxy e non integra analytics. Gli URL degli stream sono memorizzati localmente in IndexedDB e possono contenere token o credenziali incorporati dal provider: IndexedDB non è cifrato. Usa il dispositivo personale, proteggi il blocco schermo e non condividere il profilo browser. Gli URL EPG e playlist vengono richiesti direttamente dal browser e non sono memorizzati dall'app come impostazioni.
